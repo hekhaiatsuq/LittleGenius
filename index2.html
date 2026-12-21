@@ -281,7 +281,7 @@ function renderTable(users){
 
   const base=['#','المعرّف','الهاتف','كلمة المرور','التاريخ','حالة المستخدم',
     ...CONTAINERS.map(c=>c.ar),
-    'عدد المطلوب','السعر المطلوب','السعر الباقي','حالة الدفع','الإجمالي','حفظ'];
+ 'عدد المطلوب','السعر المطلوب','السعر الباقي','حالة الدفع','الإجمالي','Online','حفظ'];
 
   base.forEach(h=>{ const th=document.createElement('th'); th.textContent=h; head.appendChild(th); });
 
@@ -313,8 +313,12 @@ function renderTable(users){
     addCell(Number(u.priceDue||0).toFixed(3));
     addCell(Number(u.priceRemaining||0).toFixed(3));
     addCell(esc(u.paymentStatus));
-    addCell(Number(u.totalOverall||0).toFixed(3));
-    addCell('<button class="btn btn-ok saveBtn">حفظ</button>');
+        addCell(Number(u.totalOverall||0).toFixed(3));
+    addCell(`<select data-field="online">
+      <option value="FALSE"${String(u.online||'FALSE').toUpperCase()!=='TRUE'?' selected':''}>FALSE</option>
+      <option value="TRUE"${String(u.online||'FALSE').toUpperCase()==='TRUE'?' selected':''}>TRUE</option>
+    </select>`);
+    addCell('<button class="btn btn-ok saveBtn">???</button>');
 
     tr.querySelector('.saveBtn').onclick = ()=>saveOne(tr);
     body.appendChild(tr);
@@ -323,6 +327,8 @@ function renderTable(users){
 
 function collectChanges(tr){
   const changes={ state: tr.querySelector('[data-field="state"]').value };
+  const onlineSel = tr.querySelector('[data-field="online"]');
+  if(onlineSel) changes.online = onlineSel.value;
   tr.querySelectorAll('[data-col]').forEach(s=>{ changes[s.dataset.col]=s.value; });
   return changes;
 }
