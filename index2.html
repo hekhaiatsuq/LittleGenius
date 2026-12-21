@@ -38,6 +38,7 @@ tr:nth-child(even) td{background:#FAFCFF;}
 tr.hidden{display:none;}
 td.id{font-family:monospace;direction:ltr;}
 td.phone{font-family:monospace;direction:ltr;}
+.pass-input{width:120px;max-width:none;padding:4px 6px;border:1px solid #DDD;border-radius:6px;}
 .state-Admin{background:#E8F5E9;color:#2E7D32;font-weight:800;}
 .state-User{background:#FFF3E0;color:#E65100;}
 select.golden{background:#FFF8E1;border-color:#FFD54F;}
@@ -117,8 +118,7 @@ td:nth-child(2){background:#fff;}
 </div>
 
 <script>
-const GAMEUSER_URL = 'https://script.google.com/macros/s/AKfycbwCZRiHFBcb1ZfU_sou5Bo_GleBmb9NpDATVOza7pX5B1MsI35QdDjtJjOvE2q3SmT4/exec';
-
+const GAMEUSER_URL = 'https://script.google.com/macros/s/AKfycbx-IX873twG1MhFC8SsUx7Npb7zsH2yvsA8oGHppLWQ1tmaoSfDSuCBhodx_Sqbq8K-/exec';
 const CONTAINERS = [
   {col:'FruitVegetable',ar:'فواكه أم خضروات؟'},
   {col:'MissingPiece',ar:'القطعة الناقصة'},
@@ -273,6 +273,7 @@ function containerOptions(current){
   return vals.map(v=>`<option value="${v[0]}"${String(current||'FALSE')===v[0]?' selected':''}>${v[1]}</option>`).join('');
 }
 
+
 function renderTable(users){
   const head=$('tableHead');
   const body=$('tableBody');
@@ -281,7 +282,7 @@ function renderTable(users){
 
   const base=['#','المعرّف','الهاتف','كلمة المرور','التاريخ','حالة المستخدم',
     ...CONTAINERS.map(c=>c.ar),
- 'عدد المطلوب','السعر المطلوب','السعر الباقي','حالة الدفع','الإجمالي','Online','حفظ'];
+    'عدد المطلوب','السعر المطلوب','السعر الباقي','حالة الدفع','الإجمالي','Online','حفظ','حذف'];
 
   base.forEach(h=>{ const th=document.createElement('th'); th.textContent=h; head.appendChild(th); });
 
@@ -294,7 +295,9 @@ function renderTable(users){
     addCell(String(index+1));
     addCell(esc(u.userID),'id');
     addCell(esc(u.phone),'phone');
-    addCell(esc(u.password));
+    const passCell = addCell('');
+    passCell.innerHTML = `<input type="text" class="pass-input" data-field="password" dir="ltr" value="${esc(u.password)}">`;
+    passCell.querySelector('input').dataset.orig = u.password || '';
     addCell(esc(u.date ? new Date(u.date).toLocaleString('ar') : ''));
 
     const st=addCell('');
@@ -312,15 +315,26 @@ function renderTable(users){
     addCell(esc(u.requestedCount));
     addCell(Number(u.priceDue||0).toFixed(3));
     addCell(Number(u.priceRemaining||0).toFixed(3));
-    addCell(esc(u.paymentStatus));
-        addCell(Number(u.totalOverall||0).toFixed(3));
+    const psVal = String(u.paymentStatus||'');
+    addCell(`<select data-field="paymentStatus">
+      <option value=""${psVal===''?' selected':''}></option>
+      <option value="Pending"${psVal==='Pending'?' selected':''}>Pending</option>
+      <option value="Confirmed"${psVal==='Confirmed'?' selected':''}>Confirmed</option>
+      <option value="Paid"${psVal==='Paid'?' selected':''}>Paid</option>
+      <option value="Cancelled"${psVal==='Cancelled'?' selected':''}>Cancelled</option>
+    </select>`);
+    addCell(Number(u.totalOverall||0).toFixed(3));
     addCell(`<select data-field="online">
       <option value="FALSE"${String(u.online||'FALSE').toUpperCase()!=='TRUE'?' selected':''}>FALSE</option>
       <option value="TRUE"${String(u.online||'FALSE').toUpperCase()==='TRUE'?' selected':''}>TRUE</option>
     </select>`);
-    addCell('<button class="btn btn-ok saveBtn">???</button>');
+    addCell('<button class="btn btn-ok saveBtn">حفظ</button>');
+    addCell('<button class="btn btn-bad delBtn">حذف</button>');
+
+
 
     tr.querySelector('.saveBtn').onclick = ()=>saveOne(tr);
+    tr.querySelector('.delBtn').onclick = ()=>deleteOne(tr, u.phone || u.userID);
     body.appendChild(tr);
   });
 }
@@ -329,6 +343,13 @@ function collectChanges(tr){
   const changes={ state: tr.querySelector('[data-field="state"]').value };
   const onlineSel = tr.querySelector('[data-field="online"]');
   if(onlineSel) changes.online = onlineSel.value;
+  const psSel = tr.querySelector('[data-field="paymentStatus"]');
+  if(psSel) changes.paymentStatus = psSel.value;
+  const passInput = tr.querySelector('[data-field="password"]');
+  if(passInput){
+    const pv = passInput.value.trim();
+    if(pv && pv !== (passInput.dataset.orig || '')) changes.password = pv;
+  }
   tr.querySelectorAll('[data-col]').forEach(s=>{ changes[s.dataset.col]=s.value; });
   return changes;
 }
@@ -378,6 +399,28 @@ function saveAll(){
       .catch(()=>{ failed++; next(); });
   }
   next();
+}
+
+function deleteOne(tr, label){
+  if(!adminSession) return;
+  const id = tr.dataset.id;
+  const ok = confirm('هل تريد حذف المستخدم (' + (label||id) + ') نهائياً؟');
+  if(!ok) return;
+  const status=$('saveStatus');
+  status.textContent='جارٍ حذف المستخدم...';
+  status.style.color='#1976D2';
+  postJSON(GAMEUSER_URL,{action:'deleteUser',adminID:adminSession.userID,userID:id})
+    .then(data=>{
+      if(!data.success) throw new Error(data.error||'DELETE_FAILED');
+      status.textContent='تم حذف المستخدم ' + id;
+      status.style.color='#4CAF50';
+      tr.remove();
+      $('userCount').textContent = $('tableBody').querySelectorAll('tr:not(.hidden)').length;
+    })
+    .catch(e=>{
+      status.textContent='فشل الحذف: ' + errText(e);
+      status.style.color='#E53935';
+    });
 }
 
 function applySearch(){
