@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>إدارة المستخدمين</title>
+<style>
+:root{--primary:#4A90E2;--ok:#4CAF50;--warn:#FF9800;--bad:#E53935;--shadow:0 6px 20px rgba(0,0,0,.12);}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Tajawal','Segoe UI',Tahoma,sans-serif;}
+body{background:linear-gradient(135deg,#E0F7FA,#F0F9FF,#FFF0F5);min-height:100vh;color:#333;padding:16px;}
+.card{background:#fff;border-radius:18px;box-shadow:var(--shadow);padding:20px;margin:0 auto 16px;max-width:1400px;}
+h1{color:var(--primary);font-size:1.6rem;margin-bottom:6px;}
+h2{font-size:1.15rem;margin-bottom:12px;color:#6D4C41;}
+label{display:block;font-weight:700;margin:10px 0 4px;color:#555;}
+input,select,button{font-family:inherit;font-size:.95rem;}
+input[type=text],input[type=password]{width:100%;max-width:360px;padding:10px 12px;border:2px solid #E0E0E0;border-radius:12px;outline:none;}
+input[type=text]:focus,input[type=password]:focus{border-color:var(--primary);}
+select{padding:5px 6px;border:1px solid #DDD;border-radius:8px;background:#fff;min-width:88px;}
+.btn{border:none;border-radius:12px;padding:10px 16px;font-weight:800;cursor:pointer;transition:transform .12s;}
+.btn:active{transform:scale(.96);}
+.btn-primary{background:var(--primary);color:#fff;}
+.btn-ok{background:var(--ok);color:#fff;}
+.btn-warn{background:#FFE082;color:#7A4F01;}
+.btn-bad{background:#FFCDD2;color:#B71C1C;}
+.btn:disabled{opacity:.6;cursor:not-allowed;}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.spacer{flex:1;}
+.error{color:var(--bad);font-weight:700;margin-top:10px;min-height:22px;}
+.ok{color:var(--ok);font-weight:700;}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0;}
+.stat{background:#F5F9FF;border:2px solid #E3F2FD;border-radius:14px;padding:10px 16px;font-weight:800;min-width:180px;}
+.stat b{color:var(--primary);font-size:1.25rem;}
+.table-wrap{overflow:auto;max-height:70vh;border:2px solid #EEE;border-radius:14px;}
+table{border-collapse:collapse;width:100%;font-size:.86rem;white-space:nowrap;}
+th,td{border:1px solid #EEE;padding:7px 9px;text-align:center;}
+th{position:sticky;top:0;background:#E3F2FD;color:#1565C0;z-index:2;font-size:.82rem;}
+tr:nth-child(even) td{background:#FAFCFF;}
+tr.hidden{display:none;}
+td.id{font-family:monospace;direction:ltr;}
+td.phone{font-family:monospace;direction:ltr;}
+.state-Admin{background:#E8F5E9;color:#2E7D32;font-weight:800;}
+.state-User{background:#FFF3E0;color:#E65100;}
+select.golden{background:#FFF8E1;border-color:#FFD54F;}
+.note{color:#777;font-size:.85rem;margin-top:8px;}
+.table-wrap{-webkit-overflow-scrolling:touch;}
+th:first-child,td:first-child{position:sticky;left:0;z-index:3;background:#E3F2FD;}
+td:first-child{background:#fff;}
+th:nth-child(2),td:nth-child(2){position:sticky;left:38px;z-index:3;background:#E3F2FD;}
+td:nth-child(2){background:#fff;}
+@media (max-width:700px){
+  body{padding:8px;}
+  .card{padding:12px;border-radius:14px;}
+  h1{font-size:1.25rem;}
+  h2{font-size:1rem;}
+  input[type=text],input[type=password]{max-width:none;font-size:16px;}
+  select{font-size:15px;padding:6px;min-width:78px;}
+  .btn{width:100%;padding:12px;margin:4px 0;}
+  .row{gap:6px;}
+  .spacer{display:none;}
+  .stats{gap:6px;}
+  .stat{min-width:0;flex:1 1 45%;padding:8px;font-size:.85rem;}
+  .stat b{font-size:1.05rem;}
+  table{font-size:12px;}
+  th,td{padding:5px 6px;}
+  th:first-child,td:first-child{left:0;}
+  th:nth-child(2),td:nth-child(2){left:34px;}
+}
+</style>
+</head>
+<body>
+
+<div id="loginView" class="card">
+  <h1>إدارة المستخدمين</h1>
+  <h2>تسجيل دخول الأدمن فقط</h2>
+  <label for="loginPhone">رقم الهاتف</label>
+  <input id="loginPhone" type="text" dir="ltr" autocomplete="username">
+  <label for="loginPass">كلمة المرور</label>
+  <input id="loginPass" type="password" autocomplete="current-password">
+  <div style="margin-top:14px;">
+    <button id="loginBtn" class="btn btn-primary">دخول الأدمن</button>
+  </div>
+  <div id="loginError" class="error"></div>
+  <div class="note">لا يمكن دخول هذه الصفحة إلا بحساب حالته Admin.</div>
+</div>
+
+<div id="appView" class="card" style="display:none;">
+  <div class="row">
+    <h1>لوحة إدارة المستخدمين</h1>
+    <div class="spacer"></div>
+    <span id="adminPhone" class="ok" dir="ltr"></span>
+    <button id="refreshBtn" class="btn btn-warn">تحديث</button>
+    <button id="logoutBtn" class="btn btn-bad">خروج</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat">الطلبات المعلقة: <b id="orderCount">0</b></div>
+    <div class="stat">عدد المستخدمين: <b id="userCount">0</b></div>
+    <div class="stat">آخر تحديث: <b id="lastUpdate">—</b></div>
+  </div>
+
+  <label for="searchPhone">بحث برقم الهاتف أو المعرّف</label>
+  <input id="searchPhone" type="text" dir="ltr" placeholder="رقم الهاتف">
+
+  <div style="margin:12px 0;">
+    <button id="saveAllBtn" class="btn btn-ok">حفظ التغييرات المعدّلة</button>
+    <span class="note">غيّر حالة الحاوية من: مقفل / مطلوب / مفتوح، ثم اضغط حفظ.</span>
+  </div>
+
+  <div id="tableStatus" class="error">جارٍ التحميل...</div>
+  <div class="table-wrap">
+    <table id="usersTable">
+      <thead><tr id="tableHead"></tr></thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+  <div id="saveStatus" class="error"></div>
+</div>
+
+<script>
+const GAMEUSER_URL = 'https://script.google.com/macros/s/AKfycbw1e0QM-mCYY1Xxsf1jADivtBEHbLLBsL7Dw0R8l0_hrlpZyiNbmcCnZfylS4watOqJ/exec';
+
+const CONTAINERS = [
+  {col:'FruitVegetable',ar:'فواكه أم خضروات؟'},
+  {col:'MissingPiece',ar:'القطعة الناقصة'},
+  {col:'LearnNumbers',ar:'تعلّم الأرقام'},
+  {col:'ColorMixing',ar:'مزج الألوان'},
+  {col:'MatchShapes',ar:'مطابقة الأشكال'},
+  {col:'MusicalInstruments',ar:'الآلات الموسيقية'},
+  {col:'Vehicles',ar:'المركبات'},
+  {col:'Weather',ar:'الطقس'},
+  {col:'MatchingPairs',ar:'الأزواج المتطابقة'},
+  {col:'Opposites',ar:'الأضداد'},
+  {col:'FamilyMembers',ar:'أفراد العائلة'},
+  {col:'SchoolSupplies',ar:'أدوات المدرسة'},
+  {col:'Arithmetic',ar:'العمليات الحسابية'},
+  {col:'MultiplicationDivision',ar:'جدول الضرب والقسمة'},
+  {col:'PowersRoots',ar:'الأسس والجذور'},
+  {col:'Fractions',ar:'الكسور'},
+  {col:'Time',ar:'الوقت'},
+  {col:'Money',ar:'النقود'},
+  {col:'Measurement',ar:'القياس'},
+  {col:'Patterns',ar:'الأنماط'},
+  {col:'Logic',ar:'المنطق'},
+  {col:'GoldenFallingNumbers',ar:'سقوط الأرقام الذهبية'},
+  {col:'MissingLetterFishing',ar:'صيد الحرف الناقص'},
+  {col:'BalloonMathShooter',ar:'اصطياد البلونات'}
+];
+
+let adminSession = null;
+let usersCache = [];
+
+function $(id){ return document.getElementById(id); }
+function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function postJSON(url,payload,timeoutMs){
+  const ms=(typeof timeoutMs==='number'&&timeoutMs>0)?timeoutMs:20000;
+  const ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+  const timer=ctrl?setTimeout(()=>{try{ctrl.abort();}catch(_){}},ms):null;
+  return fetch(url,{method:'POST',body:JSON.stringify(payload),headers:{'Content-Type':'text/plain;charset=utf-8'},signal:ctrl?ctrl.signal:undefined})
+    .then(async r=>{const t=await r.text(); if(!r.ok) throw new Error('HTTP_'+r.status+':'+t.slice(0,80)); try{return JSON.parse(t);}catch(_){throw new Error('BAD_JSON:'+t.slice(0,120));}})
+    .finally(()=>{ if(timer) clearTimeout(timer); });
+}
+
+function errText(err){
+  const m = err && err.message ? err.message : String(err||'');
+  const map = {
+    NOT_ADMIN:'صلاحيات الأدمن غير متاحة',
+    MISSING_ADMIN_ID:'معرّف الأدمن مفقود',
+    WRONG_PASSWORD:'كلمة المرور غير صحيحة',
+    NOT_FOUND:'المستخدم غير موجود',
+    USER_NOT_FOUND:'المستخدم غير موجود'
+  };
+  return map[m] || m || 'حدث خطأ';
+}
+
+function doLogin(){
+  const phone = $('loginPhone').value.trim();
+  const pass = $('loginPass').value.trim();
+  const err = $('loginError');
+  err.textContent = '';
+  if(!phone || !pass){ err.textContent = 'أدخل رقم الهاتف وكلمة المرور'; return; }
+
+  $('loginBtn').disabled = true;
+  $('loginBtn').textContent = 'جارٍ الدخول...';
+
+  postJSON(GAMEUSER_URL,{action:'login',phone,password:pass})
+    .then(data=>{
+      if(!data.success) throw new Error(data.error || 'فشل الدخول');
+      if(data.state !== 'Admin') throw new Error('ADMIN_ONLY');
+      enterApp(data.userID, phone);
+      try{
+        localStorage.setItem('lg_admin_session', JSON.stringify({userID:data.userID,state:'Admin'}));
+        localStorage.setItem('lg_login_session', JSON.stringify({phone,password:pass,userID:data.userID}));
+      }catch(_){}
+    })
+    .catch(e=>{
+      err.textContent = (e && e.message === 'ADMIN_ONLY') ? 'هذه الصفحة للأدمن فقط' : ('فشل الدخول: ' + errText(e));
+      err.style.color = '#E53935';
+    })
+    .finally(()=>{ $('loginBtn').disabled=false; $('loginBtn').textContent='دخول الأدمن'; });
+}
+
+function enterApp(adminID, phone){
+  adminSession = {userID:adminID, phone:phone || ''};
+  $('loginView').style.display='none';
+  $('appView').style.display='block';
+  $('adminPhone').textContent = adminSession.phone || adminID;
+  loadAll();
+}
+
+function boot(){
+  $('loginBtn').onclick = doLogin;
+  $('loginPass').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
+  $('refreshBtn').onclick = loadAll;
+  $('logoutBtn').onclick = doLogout;
+  $('saveAllBtn').onclick = saveAll;
+  $('searchPhone').addEventListener('input', applySearch);
+
+  try{
+    const s = JSON.parse(localStorage.getItem('lg_admin_session')||'null');
+    if(s && s.state === 'Admin'){
+      let phone='';
+      try{ const ls=JSON.parse(localStorage.getItem('lg_login_session')||'null'); phone=(ls&&ls.phone)||''; }catch(_){}
+      enterApp(s.userID, phone);
+      return;
+    }
+  }catch(_){}
+}
+
+function doLogout(){
+  adminSession=null;
+  usersCache=[];
+  try{ localStorage.removeItem('lg_admin_session'); }catch(_){}
+  $('appView').style.display='none';
+  $('loginView').style.display='block';
+  $('loginError').textContent='';
+}
+
+function loadAll(){
+  if(!adminSession) return;
+  $('tableStatus').textContent='جارٍ تحميل البيانات...';
+  $('tableStatus').style.color='#1976D2';
+
+  Promise.all([
+    postJSON(GAMEUSER_URL,{action:'listUsers',adminID:adminSession.userID}),
+    postJSON(GAMEUSER_URL,{action:'listPending',adminID:adminSession.userID})
+  ]).then(results=>{
+    const u=results[0], p=results[1];
+    if(!u.success){ throw new Error(u.error || 'LOAD_FAILED'); }
+    if(p && p.success && Array.isArray(p.orders)){
+      $('orderCount').textContent = p.orders.length;
+    }else{
+      $('orderCount').textContent = '—';
+    }
+    usersCache = u.users || [];
+    renderTable(usersCache);
+    $('userCount').textContent = usersCache.length;
+    $('lastUpdate').textContent = new Date().toLocaleTimeString('ar');
+    $('tableStatus').textContent='';
+    applySearch();
+  }).catch(e=>{
+    $('tableStatus').textContent = 'فشل التحميل: ' + errText(e);
+    $('tableStatus').style.color='#E53935';
+    if(e && e.message === 'NOT_ADMIN'){
+      try{ localStorage.removeItem('lg_admin_session'); }catch(_){}
+      doLogout();
+      $('loginError').textContent='صلاحيات الأدمن لم تعد فعالة';
+    }
+  });
+}
+
+function containerOptions(current){
+  const vals=[['FALSE','مقفل'],['Pending','مطلوب'],['TRUE','مفتوح']];
+  return vals.map(v=>`<option value="${v[0]}"${String(current||'FALSE')===v[0]?' selected':''}>${v[1]}</option>`).join('');
+}
+
+function renderTable(users){
+  const head=$('tableHead');
+  const body=$('tableBody');
+  head.innerHTML='';
+  body.innerHTML='';
+
+  const base=['#','المعرّف','الهاتف','كلمة المرور','التاريخ','حالة المستخدم',
+    ...CONTAINERS.map(c=>c.ar),
+    'عدد المطلوب','السعر المطلوب','السعر الباقي','حالة الدفع','الإجمالي','حفظ'];
+
+  base.forEach(h=>{ const th=document.createElement('th'); th.textContent=h; head.appendChild(th); });
+
+  users.forEach((u,index)=>{
+    const tr=document.createElement('tr');
+    tr.dataset.id=u.userID;
+
+    const addCell=(html,cls)=>{ const td=document.createElement('td'); if(cls)td.className=cls; td.innerHTML=html; tr.appendChild(td); return td; };
+
+    addCell(String(index+1));
+    addCell(esc(u.userID),'id');
+    addCell(esc(u.phone),'phone');
+    addCell(esc(u.password));
+    addCell(esc(u.date ? new Date(u.date).toLocaleString('ar') : ''));
+
+    const st=addCell('');
+    st.innerHTML = `<select data-field="state" class="${u.state==='Admin'?'state-Admin':'state-User'}">
+      <option value="User"${u.state!=='Admin'?' selected':''}>User</option>
+      <option value="Admin"${u.state==='Admin'?' selected':''}>Admin</option>
+    </select>`;
+
+    CONTAINERS.forEach(c=>{
+      const val = u.containers && u.containers[c.col] ? u.containers[c.col] : 'FALSE';
+      const golden = ['GoldenFallingNumbers','MissingLetterFishing','BalloonMathShooter'].indexOf(c.col)>=0;
+      addCell(`<select data-col="${c.col}" class="${golden?'golden':''}" title="${esc(c.ar)}">${containerOptions(val)}</select>`);
+    });
+
+    addCell(esc(u.requestedCount));
+    addCell(Number(u.priceDue||0).toFixed(3));
+    addCell(Number(u.priceRemaining||0).toFixed(3));
+    addCell(esc(u.paymentStatus));
+    addCell(Number(u.totalOverall||0).toFixed(3));
+    addCell('<button class="btn btn-ok saveBtn">حفظ</button>');
+
+    tr.querySelector('.saveBtn').onclick = ()=>saveOne(tr);
+    body.appendChild(tr);
+  });
+}
+
+function collectChanges(tr){
+  const changes={ state: tr.querySelector('[data-field="state"]').value };
+  tr.querySelectorAll('[data-col]').forEach(s=>{ changes[s.dataset.col]=s.value; });
+  return changes;
+}
+
+function saveOne(tr){
+  if(!adminSession) return;
+  const btn=tr.querySelector('.saveBtn');
+  const id=tr.dataset.id;
+  const status=$('saveStatus');
+  status.textContent='';
+  btn.disabled=true; btn.textContent='...';
+
+  postJSON(GAMEUSER_URL,{action:'updateUser',adminID:adminSession.userID,userID:id,changes:collectChanges(tr)})
+    .then(data=>{
+      if(!data.success) throw new Error(data.error||'SAVE_FAILED');
+      btn.textContent='تم'; btn.className='btn btn-primary';
+      status.textContent='تم حفظ المستخدم ' + id;
+      status.style.color='#4CAF50';
+      setTimeout(loadAll,700);
+    })
+    .catch(e=>{
+      btn.disabled=false; btn.textContent='حفظ';
+      status.textContent='فشل الحفظ: ' + errText(e);
+      status.style.color='#E53935';
+    });
+}
+
+function saveAll(){
+  if(!adminSession) return;
+  const status=$('saveStatus');
+  const rows=Array.from($('tableBody').querySelectorAll('tr:not(.hidden)'));
+  if(rows.length===0){ status.textContent='لا يوجد مستخدمون للحفظ'; return; }
+  status.textContent='جارٍ حفظ ' + rows.length + ' مستخدم...';
+  status.style.color='#1976D2';
+
+  let i=0, failed=0;
+  function next(){
+    if(i>=rows.length){
+      status.textContent = failed ? ('تم الحفظ مع ' + failed + ' فشل') : 'تم حفظ الجميع';
+      status.style.color = failed ? '#E53935' : '#4CAF50';
+      setTimeout(loadAll,800);
+      return;
+    }
+    const tr=rows[i++];
+    postJSON(GAMEUSER_URL,{action:'updateUser',adminID:adminSession.userID,userID:tr.dataset.id,changes:collectChanges(tr)})
+      .then(d=>{ if(!d.success) failed++; next(); })
+      .catch(()=>{ failed++; next(); });
+  }
+  next();
+}
+
+function applySearch(){
+  const q=($('searchPhone').value||'').trim().toLowerCase();
+  Array.from($('tableBody').querySelectorAll('tr')).forEach(tr=>{
+    const phone=(tr.querySelector('td.phone')?.textContent||'').toLowerCase();
+    const id=(tr.querySelector('td.id')?.textContent||'').toLowerCase();
+    tr.classList.toggle('hidden', !!q && !phone.includes(q) && !id.includes(q));
+  });
+}
+
+boot();
+setInterval(()=>{ if(!document.hidden) loadAll(); }, 180000);
+</script>
+</body>
+</html>
