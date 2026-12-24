@@ -6623,7 +6623,7 @@ function showLockedToast(){
 ============================================================ */
 (function setupUnlockSystem(){
 
-  const GAMEUSER_URL  = 'https://script.google.com/macros/s/AKfycbwCZRiHFBcb1ZfU_sou5Bo_GleBmb9NpDATVOza7pX5B1MsI35QdDjtJjOvE2q3SmT4/exec';
+  const GAMEUSER_URL  = 'https://script.google.com/macros/s/AKfycbzPfR7zCiKB0umCxUNcrTlLqY8C_-hPfvP_7BgPlHhoO8NM_KtNWpFrbRtBOcG7551e/exec';
 
   // ??????: ??? ??????? ?? ??? ???????? ???? ???? ?? ????? "??? ?????" (??????? ?????/?????).
   // ???????? ???????? ????????? (???: ???? ????? ??????? ???? ??????? ?? ??? ???????? ??? ???? ???????? ??????? ????????? ??? ???????? animalSound/???? ???????? shadowMatch/???? ???????) ??? ?????? ??? ?????.
@@ -6784,7 +6784,6 @@ function postJSON(url, payload){
     })
     .finally(() => clearTimeout(timer));
 }
-
   function updateHeaderUserBadge(){
     const header = document.querySelector('header');
     if(!header) return;
@@ -7074,7 +7073,7 @@ function postJSON(url, payload){
 ============================================================ */
 (function setupAdminPanel(){
 
-  const GAMEUSER_URL  = 'https://script.google.com/macros/s/AKfycbwCZRiHFBcb1ZfU_sou5Bo_GleBmb9NpDATVOza7pX5B1MsI35QdDjtJjOvE2q3SmT4/exec';
+  const GAMEUSER_URL  = 'https://script.google.com/macros/s/AKfycbzPfR7zCiKB0umCxUNcrTlLqY8C_-hPfvP_7BgPlHhoO8NM_KtNWpFrbRtBOcG7551e/exec';
   const isAr = () => (typeof lang !== 'undefined' && lang === 'ar');
   function getAdminSession(){ try { const s = JSON.parse(localStorage.getItem('lg_admin_session') || 'null'); return (s && s.state === 'Admin') ? s : null; } catch(_){ return null; } }
 
@@ -7226,6 +7225,14 @@ document.getElementById('langBtn').onclick=()=>{
 /* ============ INIT ============ */
 document.getElementById('totalStars').textContent=state.stars;
 renderMenu();
+
+/* عدّاد الزوار: كل دخول/فتح للتطبيق يحسب 1، حتى لو كان نفس الزائر */
+(function countAppVisit(){
+  const URL = 'https://script.google.com/macros/s/AKfycbwCZRiHFBcb1ZfU_sou5Bo_GleBmb9NpDATVOza7pX5B1MsI35QdDjtJjOvE2q3SmT4/exec';
+  try {
+    if (typeof postJSON === 'function') postJSON(URL, { action:'countVisit' }).catch(()=>{});
+  } catch(_){}
+})();
 
 
 
