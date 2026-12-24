@@ -25,6 +25,8 @@ select{padding:5px 6px;border:1px solid #DDD;border-radius:8px;background:#fff;m
 .btn:disabled{opacity:.6;cursor:not-allowed;}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
 .spacer{flex:1;}
+.header-actions{display:flex;gap:8px;align-items:center;flex:0 0 auto;}
+.header-actions .btn{width:auto;margin:0;}
 .error{color:var(--bad);font-weight:700;margin-top:10px;min-height:22px;}
 .ok{color:var(--ok);font-weight:700;}
 .stats{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0;}
@@ -56,6 +58,8 @@ td:nth-child(2){background:#fff;}
   input[type=text],input[type=password]{max-width:none;font-size:16px;}
   select{font-size:15px;padding:6px;min-width:78px;}
   .btn{width:100%;padding:12px;margin:4px 0;}
+  .header-actions{width:100%;gap:6px;}
+  .header-actions .btn{width:calc(50% - 3px);flex:1;padding:10px 8px;margin:0;font-size:.9rem;}
   .row{gap:6px;}
   .spacer{display:none;}
   .stats{gap:6px;}
@@ -89,13 +93,16 @@ td:nth-child(2){background:#fff;}
     <h1>لوحة إدارة المستخدمين</h1>
     <div class="spacer"></div>
     <span id="adminPhone" class="ok" dir="ltr"></span>
-    <button id="refreshBtn" class="btn btn-warn">تحديث</button>
-    <button id="logoutBtn" class="btn btn-bad">خروج</button>
+    <div class="header-actions">
+      <button id="refreshBtn" class="btn btn-warn">تحديث</button>
+      <button id="logoutBtn" class="btn btn-bad">خروج</button>
+    </div>
   </div>
 
   <div class="stats">
-    <div class="stat">الطلبات المعلقة: <b id="orderCount">0</b></div>
     <div class="stat">عدد المستخدمين: <b id="userCount">0</b></div>
+    <div class="stat">عدد الزوار: <b id="visitorCount">0</b></div>
+    <div class="stat">الطلبات المعلقة: <b id="orderCount">0</b></div>
     <div class="stat">آخر تحديث: <b id="lastUpdate">—</b></div>
   </div>
 
@@ -118,7 +125,7 @@ td:nth-child(2){background:#fff;}
 </div>
 
 <script>
-const GAMEUSER_URL = 'https://script.google.com/macros/s/AKfycbx-IX873twG1MhFC8SsUx7Npb7zsH2yvsA8oGHppLWQ1tmaoSfDSuCBhodx_Sqbq8K-/exec';
+const GAMEUSER_URL = 'https://script.google.com/macros/s/AKfycbzPfR7zCiKB0umCxUNcrTlLqY8C_-hPfvP_7BgPlHhoO8NM_KtNWpFrbRtBOcG7551e/exec';
 const CONTAINERS = [
   {col:'FruitVegetable',ar:'فواكه أم خضروات؟'},
   {col:'MissingPiece',ar:'القطعة الناقصة'},
@@ -254,6 +261,7 @@ function loadAll(){
     usersCache = u.users || [];
     renderTable(usersCache);
     $('userCount').textContent = usersCache.length;
+    $('visitorCount').textContent = (u.visitors !== undefined && u.visitors !== null) ? u.visitors : '—';
     $('lastUpdate').textContent = new Date().toLocaleTimeString('ar');
     $('tableStatus').textContent='';
     applySearch();
