@@ -6623,7 +6623,7 @@ function showLockedToast(){
 ============================================================ */
 (function setupUnlockSystem(){
 
-  const GAMEUSER_URL  = 'https://script.google.com/macros/s/AKfycbzPfR7zCiKB0umCxUNcrTlLqY8C_-hPfvP_7BgPlHhoO8NM_KtNWpFrbRtBOcG7551e/exec';
+  const GAMEUSER_URL  = 'https://script.google.com/macros/s/AKfycbxoM25OpGcx_3h4qrFGryWAHYSOrOZVhTo0z5K1JGV0F5jHgzrhsNU0W8Bj1jAvUCYf/exec';
 
   // ??????: ??? ??????? ?? ??? ???????? ???? ???? ?? ????? "??? ?????" (??????? ?????/?????).
   // ???????? ???????? ????????? (???: ???? ????? ??????? ???? ??????? ?? ??? ???????? ??? ???? ???????? ??????? ????????? ??? ???????? animalSound/???? ???????? shadowMatch/???? ???????) ??? ?????? ??? ?????.
@@ -7073,7 +7073,7 @@ function postJSON(url, payload){
 ============================================================ */
 (function setupAdminPanel(){
 
-  const GAMEUSER_URL  = 'https://script.google.com/macros/s/AKfycbzPfR7zCiKB0umCxUNcrTlLqY8C_-hPfvP_7BgPlHhoO8NM_KtNWpFrbRtBOcG7551e/exec';
+  const GAMEUSER_URL  = 'https://script.google.com/macros/s/AKfycbxoM25OpGcx_3h4qrFGryWAHYSOrOZVhTo0z5K1JGV0F5jHgzrhsNU0W8Bj1jAvUCYf/exec';
   const isAr = () => (typeof lang !== 'undefined' && lang === 'ar');
   function getAdminSession(){ try { const s = JSON.parse(localStorage.getItem('lg_admin_session') || 'null'); return (s && s.state === 'Admin') ? s : null; } catch(_){ return null; } }
 
@@ -7162,7 +7162,7 @@ function postJSON(url, payload){
 })();
 
 (function liveUnlockSync(){
-  const URL = 'https://script.google.com/macros/s/AKfycbwCZRiHFBcb1ZfU_sou5Bo_GleBmb9NpDATVOza7pX5B1MsI35QdDjtJjOvE2q3SmT4/exec';
+  const URL = 'https://script.google.com/macros/s/AKfycbzPfR7zCiKB0umCxUNcrTlLqY8C_-hPfvP_7BgPlHhoO8NM_KtNWpFrbRtBOcG7551e/exec';
   let busy = false;
 
   async function refresh(){
@@ -7226,13 +7226,7 @@ document.getElementById('langBtn').onclick=()=>{
 document.getElementById('totalStars').textContent=state.stars;
 renderMenu();
 
-/* عدّاد الزوار: كل دخول/فتح للتطبيق يحسب 1، حتى لو كان نفس الزائر */
-(function countAppVisit(){
-  const URL = 'https://script.google.com/macros/s/AKfycbwCZRiHFBcb1ZfU_sou5Bo_GleBmb9NpDATVOza7pX5B1MsI35QdDjtJjOvE2q3SmT4/exec';
-  try {
-    if (typeof postJSON === 'function') postJSON(URL, { action:'countVisit' }).catch(()=>{});
-  } catch(_){}
-})();
+/* عدّاد الزيارات لكل مستخدم يُحدّث في الخادم عند كل دخول (login/register) */
 
 
 
