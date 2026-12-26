@@ -101,7 +101,7 @@ td:nth-child(2){background:#fff;}
 
   <div class="stats">
     <div class="stat">عدد المستخدمين: <b id="userCount">0</b></div>
-    <div class="stat">عدد الزوار: <b id="visitorCount">0</b></div>
+    <div class="stat">إجمالي الزيارات: <b id="totalVisits">0</b></div>
     <div class="stat">الطلبات المعلقة: <b id="orderCount">0</b></div>
     <div class="stat">آخر تحديث: <b id="lastUpdate">—</b></div>
   </div>
@@ -125,7 +125,7 @@ td:nth-child(2){background:#fff;}
 </div>
 
 <script>
-const GAMEUSER_URL = 'https://script.google.com/macros/s/AKfycbzPfR7zCiKB0umCxUNcrTlLqY8C_-hPfvP_7BgPlHhoO8NM_KtNWpFrbRtBOcG7551e/exec';
+const GAMEUSER_URL = 'https://script.google.com/macros/s/AKfycbxoM25OpGcx_3h4qrFGryWAHYSOrOZVhTo0z5K1JGV0F5jHgzrhsNU0W8Bj1jAvUCYf/exec';
 const CONTAINERS = [
   {col:'FruitVegetable',ar:'فواكه أم خضروات؟'},
   {col:'MissingPiece',ar:'القطعة الناقصة'},
@@ -261,7 +261,7 @@ function loadAll(){
     usersCache = u.users || [];
     renderTable(usersCache);
     $('userCount').textContent = usersCache.length;
-    $('visitorCount').textContent = (u.visitors !== undefined && u.visitors !== null) ? u.visitors : '—';
+    $('totalVisits').textContent = usersCache.reduce((sum, item) => sum + (Number(item.visits) || 0), 0);
     $('lastUpdate').textContent = new Date().toLocaleTimeString('ar');
     $('tableStatus').textContent='';
     applySearch();
@@ -290,7 +290,7 @@ function renderTable(users){
 
   const base=['#','المعرّف','الهاتف','كلمة المرور','التاريخ','حالة المستخدم',
     ...CONTAINERS.map(c=>c.ar),
-    'عدد المطلوب','السعر المطلوب','السعر الباقي','حالة الدفع','الإجمالي','Online','حفظ','حذف'];
+    'عدد المطلوب','السعر المطلوب','السعر الباقي','حالة الدفع','الإجمالي','Online','عدد الزيارات','حفظ','حذف'];
 
   base.forEach(h=>{ const th=document.createElement('th'); th.textContent=h; head.appendChild(th); });
 
@@ -336,6 +336,7 @@ function renderTable(users){
       <option value="FALSE"${String(u.online||'FALSE').toUpperCase()!=='TRUE'?' selected':''}>FALSE</option>
       <option value="TRUE"${String(u.online||'FALSE').toUpperCase()==='TRUE'?' selected':''}>TRUE</option>
     </select>`);
+    addCell(esc(Math.max(0, Math.floor(Number(u.visits)||0))));
     addCell('<button class="btn btn-ok saveBtn">حفظ</button>');
     addCell('<button class="btn btn-bad delBtn">حذف</button>');
 
